@@ -1,0 +1,26 @@
+services:
+  mongo:
+    image: mongo:6
+    restart: unless-stopped
+    ports:
+      - "27017:27017"
+    volumes:
+      - mongo_data:/data/db
+
+  api:
+    build: .
+    restart: unless-stopped
+    depends_on:
+      - mongo
+    environment:
+      - MONGODB_URI=mongodb://mongo:27017/car_rental
+      - JWT_SECRET=${JWT_SECRET:-dev_secret}
+      - PORT=3000
+    ports:
+      - "3000:3000"
+    # Mount fronted for easy static updates without rebuilds (read-only)
+    volumes:
+      - ./fronted:/app/fronted:ro
+
+volumes:
+  mongo_data:
